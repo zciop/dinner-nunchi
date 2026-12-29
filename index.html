@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F5ED">
+<title>회식 문자 눈치 게임 · 금요일 팀 단톡방 생존기</title>
+<meta name="description" content="금요일 오후, 회식 문자에 칼퇴 의지·눈치·호감도를 지키며 살아남는 한국 직장인 텍스트 선택 미니게임. 8라운드, 7가지 엔딩.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍗</text></svg>">
+<style>
+:root{
+  --bg:#F6F5ED;
+  --cream:#FFFDF8;
+  --ink:#243029;
+  --ink-soft:#6C7A70;
+  --shadow: 0 14px 40px rgba(48,74,60,.10), 0 2px 8px rgba(48,74,60,.05);
+  --mint:#2E9E7C;
+  --will:#2BB394;
+  --nunchi:#F0A32F;
+  --love:#EF6E88;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  color:var(--ink);
+  font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
+  background:
+    radial-gradient(900px 520px at 92% -8%, #D9F2E4 0%, rgba(217,242,228,0) 62%),
+    radial-gradient(760px 480px at -8% 108%, #FFE8D2 0%, rgba(255,232,210,0) 62%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+}
+button{font-family:inherit;}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 34px;}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 16px;}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;}
+.brand-mark{width:40px;height:40px;border-radius:14px;background:#FFE3BF;display:grid;place-items:center;font-size:21px;flex:none;}
+.brand-text{display:flex;flex-direction:column;line-height:1.2;min-width:0;}
+.brand-title{font-size:20px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;}
+.brand-sub{font-size:12.5px;font-weight:600;color:#7A847B;margin-top:2px;}
+.round-pill{flex:none;background:#fff;border-radius:99px;padding:9px 16px;font-size:13.5px;font-weight:800;color:#3F6353;box-shadow:0 2px 10px rgba(48,74,60,.07);white-space:nowrap;}
+
+/* ---------- layout ---------- */
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 330px;
+  grid-template-areas:"chat hud" "chat dex";
+  gap:16px 18px;
+  align-items:start;
+}
+.chat{grid-area:chat;background:#fff;border-radius:28px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0;}
+.hud{grid-area:hud;}
+.dex{grid-area:dex;}
+
+/* ---------- chat panel ---------- */
+.chat-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(180deg,#FBFCF7,#F2F8F0);border-bottom:1px solid #E9EFE6;}
+.room-icon{width:46px;height:46px;border-radius:50%;background:#FFE4C1;display:grid;place-items:center;font-size:23px;flex:none;}
+.room-name{font-size:17px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:6px;}
+.room-badge{font-size:11.5px;font-weight:800;background:#DDF3E7;color:#2E7C61;padding:2px 8px;border-radius:99px;}
+.room-sub{font-size:12.5px;font-weight:600;color:#7C877E;margin-top:2px;}
+
+.messages{
+  padding:16px 16px 6px;
+  overflow-y:auto;
+  display:flex;flex-direction:column;gap:11px;
+  height:430px;
+  background:#FCFBF6;
+  scroll-behavior:smooth;
+}
+.time-pill{
+  align-self:center;
+  font-size:12px;font-weight:800;color:#587668;
+  background:#E9F2EB;padding:5px 13px;border-radius:99px;
+  margin:2px 0;
+  animation:msgIn .3s ease both;
+}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:88%;animation:msgIn .34s cubic-bezier(.2,.8,.3,1) both;}
+.msg.them{align-self:flex-start;}
+.msg.me{align-self:flex-end;}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none;margin-bottom:2px;}
+.bubble-col{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.who{font-size:12px;color:#7E8A82;font-weight:700;padding-left:4px;}
+.msg.me .who{text-align:right;padding-right:4px;padding-left:0;}
+.bubble{
+  background:#F0F2EB;color:#2A332D;
+  padding:11px 14px;border-radius:18px 18px 18px 6px;
+  font-size:15.5px;line-height:1.5;font-weight:500;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+.msg.me .bubble{
+  background:#CDEFDC;color:#1E4234;font-weight:700;
+  border-radius:18px 18px 6px 18px;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(9px) scale(.98);}to{opacity:1;transform:none;}}
+
+/* ---------- next bar ---------- */
+.next-bar{display:flex;justify-content:center;padding:0 16px;background:#FCFBF6;}
+.next-bar:empty{display:none;}
+.next-btn{
+  width:100%;border:0;border-radius:16px;padding:13px 18px;
+  background:#E7F3EC;color:#1F6B52;font-size:15px;font-weight:800;cursor:pointer;
+  transition:transform .15s ease, background .15s ease;
+  animation:msgIn .3s ease both;
+}
+.next-btn:hover{background:#D9EEE3;}
+.next-btn:active{transform:scale(.985);}
+
+/* ---------- choices ---------- */
+.choices{display:flex;flex-direction:column;gap:9px;padding:12px 16px 18px;background:#FCFBF6;}
+.choices:empty{padding-bottom:14px;}
+.choice{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  width:100%;text-align:left;border:0;border-radius:18px;
+  background:#F2F7F0;padding:12px 16px 13px;cursor:pointer;
+  transition:transform .16s ease, background .16s ease, box-shadow .16s ease;
+  color:var(--ink);
+}
+.choice:hover{background:#E8F4EA;transform:translateY(-2px);box-shadow:0 10px 22px rgba(46,120,90,.12);}
+.choice:active{transform:scale(.985);}
+.choice-tag{font-size:12px;font-weight:900;padding:3px 10px;border-radius:99px;letter-spacing:.01em;}
+.tag-bold{background:#FFE1D6;color:#B94E27;}
+.tag-sly{background:#FFEFCB;color:#8F6212;}
+.tag-loyal{background:#D8F1E1;color:#2B7B5B;}
+.choice-text{font-size:15.5px;font-weight:700;line-height:1.46;color:#26332C;word-break:keep-all;overflow-wrap:anywhere;}
+
+/* ---------- HUD card ---------- */
+.card{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:18px 18px 16px;}
+.hud-title{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#7D877F;letter-spacing:.02em;margin-bottom:12px;}
+.hud-grid{display:flex;flex-direction:column;gap:13px;}
+.gauge{display:flex;flex-direction:column;}
+.gauge-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;margin-bottom:6px;}
+.g-name{color:#2C3A33;}
+.g-val{display:inline-flex;align-items:center;gap:5px;position:relative;}
+.g-num{font-size:14.5px;font-weight:900;color:#2C3A33;min-width:20px;text-align:right;display:inline-block;}
+.delta{font-size:12px;font-weight:900;animation:floatUp 1.35s ease forwards;white-space:nowrap;}
+.delta.up{color:#18997A;}
+.delta.down{color:#E0556B;}
+@keyframes floatUp{0%{opacity:0;transform:translateY(6px);}18%{opacity:1;transform:none;}72%{opacity:1;}100%{opacity:0;transform:translateY(-9px);}}
+.bar{height:10px;border-radius:99px;background:#EEF2EB;overflow:hidden;}
+.fill{height:100%;border-radius:99px;width:60%;transition:width .65s cubic-bezier(.2,.8,.25,1);}
+.fill.will{background:linear-gradient(90deg,#5CD5B7,#2BB394);}
+.fill.nunchi{background:linear-gradient(90deg,#FFC668,#F0A32F);}
+.fill.love{background:linear-gradient(90deg,#FF9AB0,#EF6E88);}
+.fill.low{animation:pulseLow .8s ease-in-out infinite alternate;}
+@keyframes pulseLow{from{opacity:1;}to{opacity:.55;}}
+.hud-hint{margin-top:14px;font-size:12.5px;line-height:1.5;color:#8A938B;font-weight:600;}
+
+/* ---------- DEX card ---------- */
+.dex-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.dex-head h2{margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.01em;}
+.dex-count{font-size:12px;font-weight:800;background:#E9F2EB;color:#3F6A58;padding:3px 10px;border-radius:99px;}
+.dex-list{display:flex;flex-direction:column;gap:6px;}
+.dex-item{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:13px;background:#F3F7F0;font-size:13.5px;font-weight:800;color:#2A3A32;}
+.dex-item .em{font-size:16px;flex:none;width:20px;text-align:center;}
+.dex-item.locked{background:#F2F3EF;color:#A6AEA7;font-weight:600;}
+
+/* ---------- overlay & sheets ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(30,46,38,.42);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  animation:fadeIn .25s ease both;
+  overflow-y:auto;
+}
+.overlay[hidden]{display:none;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.sheet{
+  width:100%;max-width:480px;max-height:92vh;overflow-y:auto;
+  background:var(--cream);border-radius:30px;padding:30px 26px 24px;
+  box-shadow:0 30px 80px rgba(20,40,30,.32);text-align:center;
+  animation:sheetIn .36s cubic-bezier(.2,.9,.3,1.08) both;
+}
+@keyframes sheetIn{from{opacity:0;transform:translateY(18px) scale(.96);}to{opacity:1;transform:none;}}
+.start-emoji{width:92px;height:92px;border-radius:50%;background:#FFE9CE;display:grid;place-items:center;font-size:46px;margin:0 auto 14px;}
+.sheet h1{margin:0 0 8px;font-size:29px;font-weight:900;letter-spacing:-.03em;}
+.start-sub{margin:0 0 18px;font-size:15px;font-weight:600;color:#62736A;line-height:1.5;}
+.rules{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;text-align:left;}
+.rule{display:flex;gap:10px;align-items:flex-start;background:#F2F7F0;border-radius:16px;padding:11px 13px;font-size:14px;font-weight:600;color:#3A4A40;line-height:1.46;}
+.rule .r-ico{font-size:17px;flex:none;line-height:1.3;}
+.rule b{font-weight:900;color:#22352C;}
+.btn{border:0;font-weight:900;border-radius:16px;padding:14px 18px;cursor:pointer;transition:transform .15s ease, background .15s ease;font-family:inherit;}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:#2E9E7C;color:#fff;box-shadow:0 10px 24px rgba(46,158,124,.3);font-size:16.5px;width:100%;}
+.btn-primary:hover{background:#268A6B;}
+.btn-soft{background:#EAF2EC;color:#2C4A3E;font-size:15px;}
+.btn-soft:hover{background:#DFEDE4;}
+.start-dex{margin-top:14px;font-size:13px;font-weight:700;color:#7D8A81;}
+
+/* ending sheet */
+.end-kicker{display:inline-block;background:#E7F2EA;padding:5px 13px;border-radius:99px;font-weight:800;font-size:12.5px;color:#4B7A66;margin-bottom:14px;letter-spacing:.01em;}
+.end-emoji{width:96px;height:96px;border-radius:50%;background:#FFF0DC;display:grid;place-items:center;font-size:48px;margin:0 auto 12px;}
+.end-title{margin:0 0 8px;font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.2;}
+.end-grade{display:inline-block;font-weight:900;font-size:13px;background:#FFE6D6;color:#B4531E;padding:4px 13px;border-radius:99px;margin-bottom:12px;}
+.end-line{margin:0 0 16px;font-size:15px;color:#4E5E54;line-height:1.56;font-weight:600;}
+.end-stats{background:#F2F7F0;border-radius:18px;padding:14px 15px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.stat-row{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:800;}
+.stat-name{width:96px;text-align:left;flex:none;color:#33443A;}
+.stat-bar{flex:1;height:8px;border-radius:99px;background:#E3EAE2;overflow:hidden;}
+.stat-fill{height:100%;border-radius:99px;}
+.stat-fill.will{background:linear-gradient(90deg,#5CD5B7,#2BB394);}
+.stat-fill.nunchi{background:linear-gradient(90deg,#FFC668,#F0A32F);}
+.stat-fill.love{background:linear-gradient(90deg,#FF9AB0,#EF6E88);}
+.stat-num{width:30px;text-align:right;flex:none;font-weight:900;}
+.end-dex-title{font-size:13px;font-weight:800;color:#6E7C73;margin-bottom:8px;}
+.dex-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px;}
+.chip{font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:#E7F2EA;color:#2F4B3E;}
+.chip.locked{background:#EFF0EC;color:#A6AEA7;font-weight:600;}
+.end-actions{display:flex;gap:10px;}
+.end-actions .btn-soft{flex:1;}
+.end-actions .btn-primary{flex:1.35;width:auto;font-size:16px;}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#243029;color:#fff;font-size:14px;font-weight:800;padding:11px 18px;border-radius:99px;opacity:0;transition:opacity .25s ease, transform .25s ease;z-index:100;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ---------- mobile ---------- */
+@media (max-width: 980px){
+  .wrap{padding:12px 12px 28px;}
+  .topbar{padding:2px 4px 10px;}
+  .brand-mark{width:36px;height:36px;font-size:19px;border-radius:13px;}
+  .brand-title{font-size:17px;}
+  .brand-sub{display:none;}
+  .round-pill{padding:7px 13px;font-size:12.5px;}
+  .layout{grid-template-columns:1fr;grid-template-areas:"hud" "chat" "dex";gap:11px;}
+  .hud{padding:12px 14px 13px;border-radius:20px;}
+  .hud-title{margin-bottom:9px;}
+  .hud-grid{flex-direction:row;gap:10px;}
+  .hud-grid .gauge{flex:1;min-width:0;}
+  .gauge-top{font-size:12px;margin-bottom:5px;}
+  .g-val{gap:3px;}
+  .g-num{font-size:12.5px;}
+  .delta{font-size:10.5px;}
+  .bar{height:8px;}
+  .hud-hint{display:none;}
+  .chat{border-radius:24px;}
+  .chat-head{padding:11px 14px;}
+  .room-icon{width:40px;height:40px;font-size:20px;}
+  .room-name{font-size:15.5px;}
+  .room-sub{font-size:11.5px;}
+  .messages{height:292px;padding:12px 12px 4px;gap:9px;}
+  .bubble{font-size:15px;padding:10px 12px;}
+  .avatar{width:30px;height:30px;font-size:12.5px;}
+  .choices{padding:8px 12px 14px;gap:8px;}
+  .choice{padding:11px 13px 12px;border-radius:16px;}
+  .choice-text{font-size:15px;}
+  .next-bar{padding:0 12px;}
+  .card{border-radius:20px;}
+  .dex{padding:14px 14px 12px;}
+  .sheet{padding:26px 20px 20px;border-radius:26px;}
+  .sheet h1{font-size:25px;}
+  .end-title{font-size:24px;}
+  .end-emoji{width:84px;height:84px;font-size:42px;}
+  .stat-name{width:88px;font-size:13px;}
+}
+@media (max-width: 360px){
+  .g-name{font-size:11px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🍗</div>
+      <div class="brand-text">
+        <span class="brand-title">회식 문자 눈치 게임</span>
+        <span class="brand-sub">금요일 팀 단톡방 생존기 · 8라운드 · 7가지 엔딩</span>
+      </div>
+    </div>
+    <div class="round-pill" id="roundPill">8라운드 · 7가지 엔딩</div>
+  </header>
+
+  <main class="layout">
+    <!-- HUD -->
+    <section class="card hud" aria-label="생존 게이지">
+      <div class="hud-title"><span>오늘의 생존 게이지</span><span>🟢 금요일</span></div>
+      <div class="hud-grid">
+        <div class="gauge" data-key="will">
+          <div class="gauge-top"><span class="g-name">🌙 칼퇴 의지</span><span class="g-val" id="val-will"><span class="g-num">60</span></span></div>
+          <div class="bar"><div class="fill will" id="fill-will"></div></div>
+        </div>
+        <div class="gauge" data-key="nunchi">
+          <div class="gauge-top"><span class="g-name">👀 눈치</span><span class="g-val" id="val-nunchi"><span class="g-num">60</span></span></div>
+          <div class="bar"><div class="fill nunchi" id="fill-nunchi"></div></div>
+        </div>
+        <div class="gauge" data-key="love">
+          <div class="gauge-top"><span class="g-name">🤝 호감도</span><span class="g-val" id="val-love"><span class="g-num">60</span></span></div>
+          <div class="bar"><div class="fill love" id="fill-love"></div></div>
+        </div>
+      </div>
+      <div class="hud-hint">세 게이지 중 하나라도 <b>0</b>이 되면 그 자리에서 오늘의 엔딩이 확정돼요.</div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="chat" aria-label="팀 단톡방">
+      <div class="chat-head">
+        <div class="room-icon">🍻</div>
+        <div>
+          <div class="room-name">우리 팀 단톡방 <span class="room-badge">7</span></div>
+          <div class="room-sub">박정훈 팀장 · 이서연 · 김민준 외 4명</div>
+        </div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="next-bar" id="nextBar"></div>
+      <div class="choices" id="choices"></div>
+    </section>
+
+    <!-- DEX -->
+    <section class="card dex" aria-label="엔딩 도감">
+      <div class="dex-head">
+        <h2>엔딩 도감</h2>
+        <span class="dex-count" id="dexCount">0 / 7</span>
+      </div>
+      <div class="dex-list" id="dexList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- START OVERLAY -->
+<div class="overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="sheet">
+    <div class="start-emoji">🍗</div>
+    <h1 id="startTitle">회식 문자 눈치 게임</h1>
+    <p class="start-sub">금요일 오후 2시, 팀 단톡방에 첫 문자가 올라왔다.<br>오늘 밤을 무사히 넘기고 칼퇴할 수 있을까?</p>
+    <div class="rules">
+      <div class="rule"><span class="r-ico">📱</span><span>총 <b>8라운드</b>. 매 라운드 세 가지 답장 중 하나를 골라요.<br><b>뻔뻔 칼퇴형 · 능글 회피형 · 과잉 충성형</b></span></div>
+      <div class="rule"><span class="r-ico">⚖️</span><span><b>칼퇴 의지 · 눈치 · 호감도</b> 세 게이지를 지켜야 해요. 하나라도 0이 되면 <b>즉시 조기 엔딩</b>!</span></div>
+      <div class="rule"><span class="r-ico">🏆</span><span>조기 엔딩 3종 + 최종 생존 4종, 모두 <b>7가지 엔딩</b>을 도감에 모아 보세요.</span></div>
+    </div>
+    <button type="button" class="btn btn-primary" id="startBtn">시작하기 →</button>
+    <div class="start-dex" id="startDexCount">수집한 엔딩 0 / 7</div>
+  </div>
+</div>
+
+<!-- ENDING OVERLAY -->
+<div class="overlay" id="endingOverlay" role="dialog" aria-modal="true" aria-labelledby="endingTitle" hidden>
+  <div class="sheet">
+    <div class="end-kicker" id="endingKicker">ENDING</div>
+    <div class="end-emoji" id="endingEmoji">🍗</div>
+    <h2 class="end-title" id="endingTitle">칭호</h2>
+    <div class="end-grade" id="endingGrade">등급 S</div>
+    <p class="end-line" id="endingLine"></p>
+    <div class="end-stats" id="endingStats"></div>
+    <div class="end-dex-title" id="endingDexTitle">엔딩 도감 0 / 7</div>
+    <div class="dex-chips" id="endingChips"></div>
+    <div class="end-actions">
+      <button type="button" class="btn btn-soft" id="copyBtn">결과 복사 📋</button>
+      <button type="button" class="btn btn-primary" id="retryBtn">다시 도전</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SPEAKERS = {
+    boss:    { name: "박정훈 팀장", short: "훈", bg: "#FFE1C4", fg: "#B4531E" },
+    seoyeon: { name: "이서연", short: "서", bg: "#FFD7E5", fg: "#B43A6C" },
+    minjun:  { name: "김민준", short: "민", bg: "#D9E2FF", fg: "#3A58B8" }
+  };
+
+  // d: will = 칼퇴 의지, nunchi = 눈치, love = 호감도
+  var ROUNDS = [
+    {
+      day: "금요일", time: "오후 2:12",
+      messages: [ { who: "boss", text: "오늘 다들 바쁘세요? 금요일이니까 잠깐 얘기 좀 하죠 ㅎㅎ" } ],
+      choices: [
+        {
+          style: "뻔뻔 칼퇴형",
+          text: "네! 바빠요! 6시 땡 치면 바로 못 들어옵니다 ㅎㅎ",
+          d: { will: 12, nunchi: -8, love: -10 },
+          replies: [
+            { who: "boss", text: "ㅋㅋㅋㅋ 요즘 친구들 솔직해서 좋네 ㅋㅋ" },
+            { who: "seoyeon", text: "오... 오늘 뭔가 중요한 얘기 아님? (눈치)" },
+            { who: "minjun", text: "저도 6시에 일정 있습니다... (아직 아님)" }
+          ]
+        },
+        {
+          style: "능글 회피형",
+          text: "앗 지금 업무 집중 중이라서요! 퇴근 전에 따로 정리해서 말씀드릴게요~",
+          d: { will: 4, nunchi: 8, love: 2 },
+          replies: [
+            { who: "boss", text: "어어 그래 일단 하던 거 마무리하고 ㅎㅎ" },
+            { who: "seoyeon", text: "오 이거 뭔가 하는구나 (감탄)" }
+          ]
+        },
+        {
+          style: "과잉 충성형",
+          text: "네 팀장님!! 지금 당장 회의실로 가겠습니다!!",
+          d: { will: -12, nunchi: 4, love: 10 },
+          replies: [
+            { who: "boss", text: "ㅋㅋㅋ 역시 우리 팀 맏형! 회의실 3번방으로 모여~" },
+            { who: "seoyeon", text: "벌써부터 어깨에 힘이 들어가는데 ㅋㅋ" },
+            { who: "minjun", text: "저도 갈 준비 완료...!" }
+          ]
+        }
+      ]
+    },
+    {
+      day: "금요일", time: "오후 4:05",
+      messages: [ { who: "boss", text: "다들 금요일이니 가볍게 치맥 어때요? ㅋㅋ 회사 앞 그 집" } ],
+      choices: [
+        {
+          style: "뻔뻔 칼퇴형",
+          text: "저 오늘 저녁에 선약이 있어서요! 치맥은 다음 기회에 ㅎㅎ",
+          d: { will: 14, nunchi: -12, love: -12 },
+          replies: [
+            { who: "boss", text: "어... 그래? 금요일 밤에 무슨 약속이 이렇게 많아 ㅋㅋ" },
+            { who: "seoyeon", text: "팀장님 표정이 살짝 굳었다 ㅋㅋ" },
+            { who: "minjun", text: "(조용히 채팅 닫는 중)" }
+          ]
+        },
+        {
+          style: "능글 회피형",
+          text: "치맥이라니 너무 좋죠 ㅠㅠ 근데 오늘은 일정이 있어서요... 다들 맛있게 드세요!",
+          d: { will: 8, nunchi: 10, love: -4 },
+          replies: [
+            { who: "boss", text: "으이구 아쉽네 ㅋㅋ 다음엔 꼭 와야 한다?" },
+            { who: "seoyeon", text: "이 정도면 봐줄 만한데? ㅎㅎ" }
+          ]
+        },
+        {
+          style: "과잉 충성형",
+          text: "치맥이요?! 회사 앞 그 집 6시 반 맞죠? ㅋㅋ 제가 자리 잡아 둘게요!",
+          d: { will: -14, nunchi: 4, love: 12 },
+          replies: [
+            { who: "boss", text: "오~ 역시 센스 있게! 그럼 6시 반!" },
+            { who: "seoyeon", text: "자리까지 잡아주는군 ㅋㅋㅋ 대단하다" },
+            { who: "minjun", text: "형 최고...!" }
+          ]
+        }
+      ]
+    },
+    {
+      day: "금요일", time: "오후 5:32",
+      messages: [ { who: "boss", text: "1차 끝나고 2차는 노래방? 저번처럼 끝까지 가는 겁니다 ㅋㅋ" } ],
+      choices: [
+        {
+          style: "뻔뻔 칼퇴형",
+          text: "노래방은 제가 마이크 잡으면 방이 나가서... 1차까지만 하고 빠지겠습니다!",
+          d: { will: 16, nunchi: -10, love: -10 },
+          replies: [
+            { who: "boss", text: "뭐야 ㅋㅋㅋ 시작도 전에 탈출 선언이야?" },
+            { who: "seoyeon", text: "ㅋㅋㅋㅋㅋ 말은 재밌는데 타이밍은 최악" },
+            { who: "minjun", text: "저도 마이크 잡으면... (같이 눈치)" }
+          ]
+        },
+        {
+          style: "능글 회피형",
+          text: "노래방이면 제가 노래 잘해서 민망할까 봐요 ㅋㅋ 1차에서 멋지게 마무리하시죠, 팀장님!",
+          d: { will: 8, nunchi: 12, love: 2 },
+          replies: [
+            { who: "boss", text: "아 ㅋㅋㅋ 그런 건데? ㅋㅋ 그럼 1차에서 제대로 마무리하자!" },
+            { who: "seoyeon", text: "방금 그 말 진짜 고수다 (박수)" }
+          ]
+        },
+        {
+          style: "과잉 충성형",
+          text: "노래방!! 제가 18번부터 준비해 놓겠습니다!!",
+          d: { will: -16, nunchi: 2, love: 12 },
+          replies: [
+            { who: "boss", text: "ㅋㅋㅋㅋㅋ 역시! 오늘 밤은 길다~~" },
+            { who: "seoyeon", text: "18번... 이면 다 공부해 왔다는 거네 ㅋㅋ" },
+            { who: "minjun", text: "형... 제 어깨 잡아주세요" }
+          ]
+        }
+      ]
+    },
+    {
+      day: "금요일", time: "오후 6:48",
+      messages: [ { who: "seoyeon", text: "나 집에 가고 싶은데... 어떻게 말할지 모르겠어 ㅠㅠ" } ],
+      choices: [
+        {
+          style: "뻔뻔 칼퇴형",
+          text: "서연아 나도 지금 나가려고! 같이 1차에서 쿨하게 빠지자 ㅋㅋ",
+          d: { will: 14, nunchi: -12, love: -6 },
+          replies: [
+            { who: "boss", text: "어라? 둘 다 어디 가는 거야 ㅋㅋㅋ 1차도 아직인데?" },
+            { who: "seoyeon", text: "아... 나 아직 안 나간다고?!? (당황)" },
+            { who: "minjun", text: "형들 기다려주세요 ㅠㅠ" }
+          ]
+        },
+        {
+          style: "능글 회피형",
+          text: "서연아, 둘 다 내일 일정 있다고 슬쩍 말씀드리자! 조심스럽게 같이 말하자 ㅎㅎ",
+          d: { will: 8, nunchi: 10, love: 6 },
+          replies: [
+            { who: "boss", text: "어~ 내일 일정 있으면 미리 말해야지 ㅎㅎ 1차만 하고 들어가도 돼" },
+            { who: "seoyeon", text: "고마워 ㅠㅠ 이 말이 제일 편했다..." }
+          ]
+        },
+        {
+          style: "과잉 충성형",
+          text: "서연아 회식은 팀원 다 같이 있는 게 팀워크지! 조금만 더 즐기자~",
+          d: { will: -10, nunchi: 4, love: 8 },
+          replies: [
+            { who: "boss", text: "ㅋㅋㅋ 그렇지! 서연아 우리 팀 대표로 한 곡 뽑아줘~" },
+            { who: "seoyeon", text: "......응 (살짝 서운)" },
+            { who: "minjun", text: "선배님... 마음 변하셨네" }
+          ]
+        }
+      ]
+    },
+    {
+      day: "금요일", time: "오후 8:10",
+      messages: [ { who: "boss", text: "여기서 한 잔 더! 오늘 이 팀장이 쏜다!!" } ],
+      choices: [
+        {
+          style: "뻔뻔 칼퇴형",
+          text: "팀장님 한 잔만 더 받고 바로 일어나겠습니다! 가족이 문 앞에서 기다려요 ㅋㅋ",
+          d: { will: 16, nunchi: -8, love: -10 },
+          replies: [
+            { who: "boss", text: "가족이? ㅋㅋㅋ 언제 결혼한 거야?" },
+            { who: "seoyeon", text: "ㅋㅋㅋㅋㅋㅋ 가족이 문 앞에 있다는 말 최고인데" },
+            { who: "minjun", text: "형... 저도 가족은 없지만 문 앞에 있고 싶어요" }
+          ]
+        },
+        {
+          style: "능글 회피형",
+          text: "팀장님 그 마음만으로도 이미 취했어요 ㅋㅋ 오늘 최고였습니다! 다음엔 제가 꼭 쏠게요!",
+          d: { will: 8, nunchi: 10, love: 4 },
+          replies: [
+            { who: "boss", text: "어~ 말이 참 이쁘게 하네 ㅋㅋ 다음에 네가 쏘는 거 기억할게!" },
+            { who: "seoyeon", text: "이 사람 말 진짜 잘한다 (감탄)" }
+          ]
+        },
+        {
+          style: "과잉 충성형",
+          text: "와 팀장님 쏜다!! 그럼 3차까지 가야죠! 오늘 제가 운전 안 합니다 ㅋㅋ",
+          d: { will: -18, nunchi: -4, love: 12 },
+          replies: [
+            { who: "boss", text: "ㅋㅋㅋㅋㅋ 이거지! 오늘 밤 끝까지 가자!!" },
+            { who: "seoyeon", text: "운전 안 한다는 말... 무서운데 ㅋㅋ" },
+            { who: "minjun", text: "3차까지면... 저 내일 숨 쉴 수 있을까요" }
+          ]
+        }
+      ]
+    },
+    {
+      day: "금요일", time: "오후 9:40",
+      messages: [ { who: "minjun", text: "선배님... 저 내일 아침에 부모님 병원 모시고 가야 해서요... 먼저 들어가도 될까요? ㅠㅠ" } ],
+      choices: [
+        {
+          style: "뻔뻔 칼퇴형",
+          text: "민준아 어서 가!! 나도 마침 나가려던 참이었음 ㅋㅋ 택시 잡아줄게!",
+          d: { will: 14, nunchi: -6, love: 8 },
+          replies: [
+            { who: "minjun", text: "감사합니다 ㅠㅠㅠ 선배님 최고..." },
+            { who: "boss", text: "어어? 민준이 가는 건 그렇다 치고 형은 왜 ㅋㅋ" },
+            { who: "seoyeon", text: "둘 다 빠지면 나는 누구랑 있어 ㅠㅠ" }
+          ]
+        },
+        {
+          style: "능글 회피형",
+          text: "민준아, 팀장님께 조심스럽게 말씀드리면 돼! 내가 옆에서 말씀해 줄게!",
+          d: { will: 4, nunchi: 12, love: 8 },
+          replies: [
+            { who: "boss", text: "어~ 민준이 부모님 병원이면 가야지! 어쩔 수 없지 ㅎㅎ" },
+            { who: "minjun", text: "형 감사합니다 ㅠㅠ 오늘 도와주신 거 잊지 않을게요!" },
+            { who: "seoyeon", text: "와 이걸 이렇게 깔끔하게 처리하네" }
+          ]
+        },
+        {
+          style: "과잉 충성형",
+          text: "민준아, 지금 빠지면 팀장님한테 찍힌다 ㅠ 나도 버티는 중이니까 조금만 버텨!",
+          d: { will: -8, nunchi: -4, love: -4 },
+          replies: [
+            { who: "minjun", text: "...네 ㅠㅠ 조금만 더 버텨볼게요" },
+            { who: "boss", text: "ㅋㅋㅋ 민준이 아직 안 갔지? 우리 한 잔만 더!" },
+            { who: "seoyeon", text: "민준아... 눈물 나겠다" }
+          ]
+        }
+      ]
+    },
+    {
+      day: "금요일", time: "밤 11:02",
+      messages: [ { who: "boss", text: "노래방 2번방 잡았습니다 ㅋㅋ 다들 어디세요? 연락 좀 봐요" } ],
+      choices: [
+        {
+          style: "뻔뻔 칼퇴형",
+          text: "팀장님 저 지금 집!! ㅋㅋ 내일 토요일인데 저는 푹 쉬겠습니다... 다들 즐거운 시간 보내세요!!",
+          d: { will: 16, nunchi: -12, love: -10 },
+          replies: [
+            { who: "boss", text: "집?? ㅋㅋㅋㅋ 언제 간 거야!!" },
+            { who: "seoyeon", text: "어... 나도 집인데 (뻔뻔하게 따라 말할 타이밍)" },
+            { who: "minjun", text: "형... 저는 아직 노래방 1번방입니다" }
+          ]
+        },
+        {
+          style: "능글 회피형",
+          text: "앗 벌써 집에 도착해버렸습니다 ㅠㅠ 다음 주에 제가 노래방 한 방 제대로 쏘겠습니다! ㅋㅋ",
+          d: { will: 10, nunchi: 12, love: 2 },
+          replies: [
+            { who: "boss", text: "어이쿠 아쉽네 ㅋㅋ 다음 주 약속한 거다? 기억한다?" },
+            { who: "seoyeon", text: "다음 주에 쏜다니... 이 사람 뭔가 있는데" }
+          ]
+        },
+        {
+          style: "과잉 충성형",
+          text: "노래방 2번방?! 지금 바로 기사님 불러서 갑니다!! 5분 컷!",
+          d: { will: -20, nunchi: 2, love: 14 },
+          replies: [
+            { who: "boss", text: "ㅋㅋㅋㅋㅋ 5분 컷! 이게 우리 팀 텐션이다!!" },
+            { who: "seoyeon", text: "와... 진짜 사랑인가 봐 (존경)" },
+            { who: "minjun", text: "형 오시면 18번 불러주세요..." }
+          ]
+        }
+      ]
+    },
+    {
+      day: "토요일", time: "오전 9:07",
+      messages: [ { who: "boss", text: "어제 다들 즐거웠죠?ㅋㅋ 다음 주 월요일 점심에 어제 얘기 좀 하실 분? ㅋㅋ" } ],
+      choices: [
+        {
+          style: "뻔뻔 칼퇴형",
+          text: "어제 1차까지만 함께해서 아쉬웠어요! 점심은 제가 간단히 사 먹고 일 마무리할게요 ㅋㅋ",
+          d: { will: 10, nunchi: -8, love: -8 },
+          replies: [
+            { who: "boss", text: "뭐야 월요일 점심부터 독고다이야? ㅋㅋ" },
+            { who: "seoyeon", text: "ㅋㅋㅋㅋ 철저한 직장인" },
+            { who: "minjun", text: "점심 얘기로 월요병 녹이려 했는데 ㅠ" }
+          ]
+        },
+        {
+          style: "능글 회피형",
+          text: "어제 분위기 최고였죠!! 점심에 어제 얘기 나누면서 월요일도 힘내죠 ㅎㅎ",
+          d: { will: 6, nunchi: 10, love: 6 },
+          replies: [
+            { who: "boss", text: "오~ 이게 맞지! 월요일은 어제 얘기로 버티는 거다 ㅋㅋ" },
+            { who: "seoyeon", text: "분위기 메이커 인정 (엄지척)" }
+          ]
+        },
+        {
+          style: "과잉 충성형",
+          text: "물론이죠 팀장님!! 점심에 노래방 2차 얘기부터 들려주세요 ㅋㅋㅋ",
+          d: { will: -8, nunchi: 4, love: 12 },
+          replies: [
+            { who: "boss", text: "ㅋㅋㅋㅋ 역시 나를 알아! 점심 때 다 풀어줄게!" },
+            { who: "seoyeon", text: "월요일 아침부터 어제 얘기... 이 사람 체력 대단하다" },
+            { who: "minjun", text: "저는 그날 노래방 기억이 잘 안 나요..." }
+          ]
+        }
+      ]
+    }
+  ];
+
+  var ENDINGS = {
+    e_will:   { emoji: "🎤", title: "노래방 3차 부장님 직속", grade: "F", kind: "조기 엔딩",
+                line: "칼퇴 의지를 잃고 마이크를 잡았다. 오늘 밤의 주인공은 너… 그리고 월요일 아침의 주인공도 너." },
+    e_nunchi: { emoji: "🧊", title: "영원히 기억되는 아싸", grade: "F", kind: "조기 엔딩",
+                line: "눈치가 바닥을 찍었다. 단톡방에 네 이름이 웃음 이모지로만 남았다." },
+    e_love:   { emoji: "📵", title: "단톡방 읽씹의 전설", grade: "F", kind: "조기 엔딩",
+                line: "호감도가 0이 되자 아무도 네 답장을 기다리지 않는다. 노란 숫자 1도 안 뜬다." },
+    f_will:   { emoji: "🌙", title: "칼퇴의 신", grade: "", kind: "최종 생존",
+                line: "회식 자리에서도 퇴근은 지켜냈다. 오늘 밤, 네 집 소파가 널 기다린다." },
+    f_nunchi: { emoji: "🍯", title: "능글의 달인", grade: "", kind: "최종 생존",
+                line: "누구의 기분도 상하게 하지 않고 살아남았다. 이 팀의 외교관." },
+    f_love:   { emoji: "🍗", title: "회식의 영혼", grade: "", kind: "최종 생존",
+                line: "다들 너를 찾는다. 다음 회식 '필참' 1순위. …칼퇴는 다음 생에." },
+    f_balance:{ emoji: "⚖️", title: "골든 밸런서", grade: "A", kind: "최종 생존",
+                line: "칼퇴도, 눈치도, 호감도도 삼각형처럼 단단하다. 완벽한 금요일이었다." }
+  };
+  var DEX_ORDER = ["e_will", "e_nunchi", "e_love", "f_will", "f_nunchi", "f_love", "f_balance"];
+
+  var START = { will: 60, nunchi: 60, love: 60 };
+  var STORE_KEY = "dinner-nunchi.endings.v1";
+  var KEYS = ["will", "nunchi", "love"];
+
+  function $(id){ return document.getElementById(id); }
+  var messagesEl = $("messages");
+  var choicesEl = $("choices");
+  var nextBarEl = $("nextBar");
+  var roundPill = $("roundPill");
+  var el = {
+    will:   { fill: $("fill-will"),   val: $("val-will") },
+    nunchi: { fill: $("fill-nunchi"), val: $("val-nunchi") },
+    love:   { fill: $("fill-love"),   val: $("val-love") }
+  };
+
+  var state = { round: 0, gauges: { will: 60, nunchi: 60, love: 60 }, busy: false, ended: false };
+  var lastResultText = "";
+
+  /* ---------- storage (ending dex) ---------- */
+  function loadDex(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function(id){ return DEX_ORDER.indexOf(id) !== -1; });
+    } catch (e) { return []; }
+  }
+  function saveDex(id){
+    var cur = loadDex();
+    if (cur.indexOf(id) === -1) {
+      cur.push(id);
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(cur)); } catch (e) {}
+    }
+    return cur;
+  }
+
+  function renderDex(){
+    var got = loadDex();
+    $("dexCount").textContent = got.length + " / " + DEX_ORDER.length;
+    $("startDexCount").textContent = "수집한 엔딩 " + got.length + " / " + DEX_ORDER.length;
+    var list = $("dexList");
+    list.innerHTML = "";
+    DEX_ORDER.forEach(function(id){
+      var e = ENDINGS[id];
+      var on = got.indexOf(id) !== -1;
+      var row = document.createElement("div");
+      row.className = "dex-item " + (on ? "unlocked" : "locked");
+      var em = document.createElement("span");
+      em.className = "em";
+      em.textContent = on ? e.emoji : "❔";
+      var tx = document.createElement("span");
+      tx.textContent = on ? e.title : "??? 아직 못 본 엔딩";
+      row.appendChild(em);
+      row.appendChild(tx);
+      list.appendChild(row);
+    });
+  }
+
+  /* ---------- gauges ---------- */
+  function paintGauge(k, delta){
+    var g = state.gauges[k];
+    el[k].fill.style.width = g + "%";
+    el[k].val.querySelector(".g-num").textContent = g;
+    el[k].fill.classList.toggle("low", g <= 20);
+    if (delta) {
+      var chip = document.createElement("span");
+      chip.className = "delta " + (delta > 0 ? "up" : "down");
+      chip.textContent = (delta > 0 ? "+" : "−") + Math.abs(delta);
+      el[k].val.appendChild(chip);
+      setTimeout(function(){ if (chip.parentNode) chip.parentNode.removeChild(chip); }, 1450);
+    }
+  }
+  function applyDeltas(d){
+    KEYS.forEach(function(k){
+      if (!d[k]) return;
+      var before = state.gauges[k];
+      var after = Math.max(0, Math.min(100, before + d[k]));
+      state.gauges[k] = after;
+      paintGauge(k, d[k]);
+    });
+  }
+
+  /* ---------- chat rendering ---------- */
+  function scrollBottom(){
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  function addMsg(who, text){
+    var row = document.createElement("div");
+    if (who === "me") {
+      row.className = "msg me";
+      var bc = document.createElement("div");
+      bc.className = "bubble-col";
+      var w = document.createElement("div");
+      w.className = "who";
+      w.textContent = "나";
+      var b = document.createElement("div");
+      b.className = "bubble";
+      b.textContent = text;
+      bc.appendChild(w); bc.appendChild(b);
+      row.appendChild(bc);
+    } else {
+      var sp = SPEAKERS[who];
+      row.className = "msg them";
+      var av = document.createElement("div");
+      av.className = "avatar";
+      av.style.background = sp.bg;
+      av.style.color = sp.fg;
+      av.textContent = sp.short;
+      var bc2 = document.createElement("div");
+      bc2.className = "bubble-col";
+      var w2 = document.createElement("div");
+      w2.className = "who";
+      w2.textContent = sp.name;
+      var b2 = document.createElement("div");
+      b2.className = "bubble";
+      b2.textContent = text;
+      bc2.appendChild(w2); bc2.appendChild(b2);
+      row.appendChild(av); row.appendChild(bc2);
+    }
+    messagesEl.appendChild(row);
+    scrollBottom();
+    return row;
+  }
+  function addTimePill(text){
+    var d = document.createElement("div");
+    d.className = "time-pill";
+    d.textContent = text;
+    messagesEl.appendChild(d);
+    scrollBottom();
+  }
+
+  function renderRound(){
+    var r = ROUNDS[state.round];
+    roundPill.textContent = r.day + " " + r.time + " · " + (state.round + 1) + " / " + ROUNDS.length;
+    addTimePill(r.day + " " + r.time);
+    r.messages.forEach(function(m){ addMsg(m.who, m.text); });
+    choicesEl.innerHTML = "";
+    nextBarEl.innerHTML = "";
+    var tags = ["bold", "sly", "loyal"];
+    r.choices.forEach(function(c, i){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      var tag = document.createElement("span");
+      tag.className = "choice-tag tag-" + tags[i];
+      tag.textContent = c.style;
+      var tx = document.createElement("span");
+      tx.className = "choice-text";
+      tx.textContent = c.text;
+      btn.appendChild(tag);
+      btn.appendChild(tx);
+      btn.addEventListener("click", function(){ choose(i); });
+      choicesEl.appendChild(btn);
+    });
+    state.busy = false;
+  }
+
+  function showNext(label, fn){
+    nextBarEl.innerHTML = "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "next-btn";
+    btn.id = "nextBtn";
+    btn.textContent = label;
+    btn.addEventListener("click", function(){
+      if (btn.disabled) return;
+      btn.disabled = true;
+      nextBarEl.innerHTML = "";
+      fn();
+    });
+    nextBarEl.appendChild(btn);
+    scrollBottom();
+  }
+
+  /* ---------- game flow ---------- */
+  function choose(idx){
+    if (state.busy || state.ended) return;
+    state.busy = true;
+    var r = ROUNDS[state.round];
+    var c = r.choices[idx];
+    choicesEl.innerHTML = "";
+    addMsg("me", c.text);
+    applyDeltas(c.d);
+
+    var delay = 440;
+    c.replies.forEach(function(rep){
+      setTimeout(function(){
+        if (!state.ended) addMsg(rep.who, rep.text);
+      }, delay);
+      delay += 520;
+    });
+
+    setTimeout(function(){
+      if (state.ended) return;
+      var dead = null;
+      if (state.gauges.will <= 0) dead = "e_will";
+      else if (state.gauges.nunchi <= 0) dead = "e_nunchi";
+      else if (state.gauges.love <= 0) dead = "e_love";
+      if (dead) { finish(dead); return; }
+
+      if (state.round === ROUNDS.length - 1) {
+        showNext("결과 보기 →", function(){ finish(pickFinalEnding()); });
+      } else {
+        showNext("다음 메시지 →", function(){
+          state.round += 1;
+          renderRound();
+        });
+      }
+    }, delay);
+  }
+
+  function pickFinalEnding(){
+    var g = state.gauges;
+    var mx = Math.max(g.will, g.nunchi, g.love);
+    var mn = Math.min(g.will, g.nunchi, g.love);
+    if (mx - mn <= 10) return "f_balance";
+    if (g.nunchi === mx && g.nunchi >= g.will) return "f_nunchi";
+    if (g.will === mx) return "f_will";
+    return "f_love";
+  }
+
+  function finish(id){
+    state.ended = true;
+    state.busy = true;
+    choicesEl.innerHTML = "";
+    nextBarEl.innerHTML = "";
+
+    var got = saveDex(id);
+    renderDex();
+
+    var e = ENDINGS[id];
+    var g = state.gauges;
+    var isEarly = id.charAt(0) === "e";
+    var avg = Math.round((g.will + g.nunchi + g.love) / 3);
+    var grade = e.grade;
+    if (!isEarly && !grade) grade = avg >= 80 ? "S" : avg >= 65 ? "A" : "B";
+    var roundsDone = state.round + 1;
+    var num = DEX_ORDER.indexOf(id) + 1;
+
+    $("endingKicker").textContent = e.kind + " · " + roundsDone + " / " + ROUNDS.length + " 라운드 · ENDING " + (num < 10 ? "0" + num : num) + " / " + (DEX_ORDER.length < 10 ? "0" + DEX_ORDER.length : DEX_ORDER.length);
+    $("endingEmoji").textContent = e.emoji;
+    $("endingTitle").textContent = e.title;
+    $("endingGrade").textContent = "등급 " + grade;
+    $("endingLine").textContent = "“" + e.line + "”";
+
+    var statDefs = [["will", "🌙 칼퇴 의지"], ["nunchi", "👀 눈치"], ["love", "🤝 호감도"]];
+    var statsEl = $("endingStats");
+    statsEl.innerHTML = "";
+    statDefs.forEach(function(def){
+      var row = document.createElement("div");
+      row.className = "stat-row";
+      var nm = document.createElement("span");
+      nm.className = "stat-name";
+      nm.textContent = def[1];
+      var bar = document.createElement("div");
+      bar.className = "stat-bar";
+      var fill = document.createElement("div");
+      fill.className = "stat-fill " + def[0];
+      fill.style.width = g[def[0]] + "%";
+      bar.appendChild(fill);
+      var nu = document.createElement("span");
+      nu.className = "stat-num";
+      nu.textContent = g[def[0]];
+      row.appendChild(nm); row.appendChild(bar); row.appendChild(nu);
+      statsEl.appendChild(row);
+    });
+
+    $("endingDexTitle").textContent = "엔딩 도감 " + got.length + " / " + DEX_ORDER.length;
+    var chips = $("endingChips");
+    chips.innerHTML = "";
+    DEX_ORDER.forEach(function(eid){
+      var on = got.indexOf(eid) !== -1;
+      var c = document.createElement("span");
+      c.className = "chip" + (on ? "" : " locked");
+      c.textContent = on ? (ENDINGS[eid].emoji + " " + ENDINGS[eid].title) : "❔ ???";
+      chips.appendChild(c);
+    });
+
+    lastResultText = "[회식 문자 눈치 게임] " + e.title + " (등급 " + grade + ") — 칼퇴 의지 " + g.will +
+      " · 눈치 " + g.nunchi + " · 호감도 " + g.love + " | " + roundsDone + "/" + ROUNDS.length +
+      (isEarly ? " 조기 엔딩" : " 생존") + " 🍗 https://zciop.github.io/dinner-nunchi/";
+
+    setTimeout(function(){
+      $("endingOverlay").hidden = false;
+    }, 650);
+  }
+
+  function startGame(){
+    state = { round: 0, gauges: { will: START.will, nunchi: START.nunchi, love: START.love }, busy: false, ended: false };
+    messagesEl.innerHTML = "";
+    choicesEl.innerHTML = "";
+    nextBarEl.innerHTML = "";
+    $("startOverlay").hidden = true;
+    $("endingOverlay").hidden = true;
+    KEYS.forEach(function(k){ paintGauge(k, 0); });
+    renderDex();
+    renderRound();
+  }
+
+  /* ---------- copy & toast ---------- */
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+  function copyResult(){
+    var txt = lastResultText || document.title;
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) {}
+      document.body.removeChild(ta);
+      toast(ok ? "결과를 복사했어요! 📋" : "복사가 안 되면 길게 눌러 직접 복사해 주세요");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){
+        toast("결과를 복사했어요! 📋");
+      }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  $("startBtn").addEventListener("click", startGame);
+  $("retryBtn").addEventListener("click", startGame);
+  $("copyBtn").addEventListener("click", copyResult);
+
+  document.addEventListener("keydown", function(ev){
+    if (!$("startOverlay").hidden) {
+      if (ev.key === "Enter") startGame();
+      return;
+    }
+    if (!$("endingOverlay").hidden) {
+      if (ev.key === "Enter") startGame();
+      return;
+    }
+    if (state.busy || state.ended) return;
+    if (ev.key === "1" || ev.key === "2" || ev.key === "3") {
+      var btns = choicesEl.querySelectorAll(".choice");
+      var target = btns[Number(ev.key) - 1];
+      if (target) target.click();
+    } else if (ev.key === "Enter") {
+      var nb = $("nextBtn");
+      if (nb) nb.click();
+    }
+  });
+
+  // initial paint
+  KEYS.forEach(function(k){ paintGauge(k, 0); });
+  renderDex();
+})();
+</script>
+</body>
+</html>
