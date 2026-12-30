@@ -1,2 +1,4 @@
 test-results.json
 __pycache__/
+
+test-artifacts/
