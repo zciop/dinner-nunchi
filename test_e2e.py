@@ -5,7 +5,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SHOTS = "/workspace/downloads/dinner-nunchi-shots"
+SHOTS = os.environ.get("DINNER_SHOTS_DIR", os.path.join(ROOT, "test-artifacts", "screenshots"))
 os.makedirs(SHOTS, exist_ok=True)
 
 Handler = functools.partial(SimpleHTTPRequestHandler, directory=ROOT)
